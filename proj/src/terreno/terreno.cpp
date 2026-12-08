@@ -3,6 +3,11 @@
 #include <cstdlib>
 #include <fstream>
 
+/**
+ * Construtor do terreno.
+ * Calcula o tamanho da matriz como 2^N + 1, aloca o vetor de altitudes
+ * e inicia todas as posições com altura zero.
+ */
 Terreno::Terreno(int N) {
   this->linhas = static_cast<int>(std::pow(2, N)) + 1;
   int total = this->linhas * this->linhas;
@@ -12,15 +17,29 @@ Terreno::Terreno(int N) {
   }
 }
 
+/**
+ * Destrutor do terreno.
+ * Libera da memória o vetor usado para armazenar as altitudes.
+ */
 Terreno::~Terreno() {
   delete[] this->altitudes;
   this->altitudes = nullptr;
 }
 
+/**
+ * Gera um deslocamento aleatório.
+ * Retorna um valor no intervalo [-deslocamento, +deslocamento], usado
+ * para adicionar variação às alturas calculadas pelo algoritmo Diamond-Square.
+ */
 float Terreno::deslocamentoAleatorio(float deslocamento) {
   return ((float)std::rand() / RAND_MAX) * 2.0f * deslocamento - deslocamento;
 }
 
+/**
+ * Gera as altitudes de todo o terreno.
+ * Recalcula o tamanho da matriz e executa repetidamente as etapas Diamond
+ * e Square. O deslocamento diminui a cada nível conforme a rugosidade.
+ */
 void Terreno::gerarAltitudes(int N, float rugosidade) {
   this->linhas = static_cast<int>(std::pow(2, N)) + 1;
   int total = this->linhas * this->linhas;
@@ -48,6 +67,11 @@ void Terreno::gerarAltitudes(int N, float rugosidade) {
   }
 }
 
+/**
+ * Executa a etapa Diamond do algoritmo Diamond-Square.
+ * Para cada quadrado, calcula a média dos quatro cantos e adiciona um
+ * deslocamento aleatório no ponto central do quadrado.
+ */
 void Terreno::etapaDiamond(int passo, float deslocamento) {
   int meio = passo / 2;
   for (int y = 0; y < this->linhas - 1; y += passo) {
@@ -63,6 +87,11 @@ void Terreno::etapaDiamond(int passo, float deslocamento) {
   }
 }
 
+/**
+ * Executa a etapa Square do algoritmo Diamond-Square.
+ * Calcula a média dos vizinhos disponíveis para cada ponto médio e adiciona
+ * um deslocamento aleatório. Pontos já definidos são ignorados.
+ */
 void Terreno::etapaSquare(int passo, float deslocamento) {
   int meio = passo / 2;
   for (int y = 0; y < this->linhas; y += meio) {
@@ -96,26 +125,39 @@ void Terreno::etapaSquare(int passo, float deslocamento) {
   }
 }
 
+/**
+ * Consulta a altura armazenada em uma linha e coluna específicas.
+ * Converte a posição bidimensional (lin, col) para o índice do vetor.
+ */
 float Terreno::obterAltura(int lin, int col) const {
   return this->altitudes[lin * this->linhas + col];
 }
 
+/** Retorna a quantidade de linhas da matriz do terreno. */
 int Terreno::obterLinhas() const {
   return this->linhas;
 }
 
+/** Retorna a quantidade de colunas da matriz do terreno. */
 int Terreno::obterColunas() const {
   return this->linhas;
 }
 
+/** Retorna a largura do terreno, que corresponde ao número de colunas. */
 int Terreno::obterLargura() const {
   return this->linhas;
 }
 
+/** Retorna a profundidade do terreno, que corresponde ao número de linhas. */
 int Terreno::obterProfundidade() const {
   return this->linhas;
 }
 
+/**
+ * Salva o terreno em um arquivo de texto.
+ * Primeiro grava as dimensões da matriz e, em seguida, todas as altitudes
+ * em formato de linhas e colunas. Retorna false se o arquivo não puder abrir.
+ */
 bool Terreno::salvar(const std::string& nomeArquivo) const {
   std::ofstream arquivo(nomeArquivo);
   if (!arquivo.is_open()) {
@@ -137,6 +179,11 @@ bool Terreno::salvar(const std::string& nomeArquivo) const {
   return true;
 }
 
+/**
+ * Lê um terreno de um arquivo de texto.
+ * Obtém as dimensões, libera o vetor antigo, aloca um novo vetor e carrega
+ * todas as altitudes. Retorna false em caso de arquivo inválido ou fechado.
+ */
 bool Terreno::ler(const std::string& nomeArquivo) {
   std::ifstream arquivo(nomeArquivo);
   if (!arquivo.is_open()) {
