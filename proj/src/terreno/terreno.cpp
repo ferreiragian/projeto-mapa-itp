@@ -154,6 +154,78 @@ int Terreno::obterProfundidade() const {
 }
 
 /**
+ * Cria uma imagem correspondente ao mapa de altitudes.
+ * Primeiro encontra a menor e a maior altitude para normalizar os valores.
+ * Cada altura é convertida em um índice da paleta; no caso de bordas, o
+ * pixel é sombreado quando a altura atual é menor que a superior-esquerda.
+ */
+Imagem Terreno::gerarImagem(const Paleta& paleta) const {
+  Imagem imagem(this->linhas, this->linhas);
+
+  if (paleta.obterQuantidade() == 0) {
+    return imagem;
+  }
+
+  float alturaMinima = this->altitudes[0];
+  float alturaMaxima = this->altitudes[0];
+
+  for (int i = 1; i < this->linhas * this->linhas; i++) {
+    if (this->altitudes[i] < alturaMinima) {
+      alturaMinima = this->altitudes[i];
+    }
+    if (this->altitudes[i] > alturaMaxima) {
+      alturaMaxima = this->altitudes[i];
+    }
+  }
+
+  float intervalo = alturaMaxima - alturaMinima;
+
+  for (int y = 0; y < this->linhas; y++) {
+    for (int x = 0; x < this->linhas; x++) {
+      float altura = this->altitudes[y * this->linhas + x];
+      int indice;
+
+      if (intervalo == 0.0f) {
+        indice = 0;
+      } else {
+        float posicao = (altura - alturaMinima) / intervalo;
+        indice = static_cast<int>(posicao * (paleta.obterQuantidade() - 1));
+
+        if (indice < 0) {
+          indice = 0;
+        }
+        if (indice >= paleta.obterQuantidade()) {
+          indice = paleta.obterQuantidade() - 1;
+        }
+      }
+
+      Cor cor = paleta.obterCor(indice);
+
+      if (x > 0 && y > 0) {
+        float alturaSuperiorEsquerda = this->altitudes[(y - 1) * this->linhas + (x - 1)];
+        if (altura < alturaSuperiorEsquerda) {
+          cor.r = static_cast<int>(cor.r * 0.5f);
+          cor.g = static_cast<int>(cor.g * 0.5f);
+          cor.b = static_cast<int>(cor.b * 0.5f);
+        }
+      }
+
+      imagem.definePixel(x, y, cor);
+    }
+  }
+
+  return imagem;
+}
+
+/**
+ * Cria a imagem do terreno usando o método principal de geração.
+ * Este método é mantido como uma alternativa com nome mais direto.
+ */
+Imagem Terreno::criarImagem(const Paleta& paleta) const {
+  return this->gerarImagem(paleta);
+}
+
+/**
  * Salva o terreno em um arquivo de texto.
  * Primeiro grava as dimensões da matriz e, em seguida, todas as altitudes
  * em formato de linhas e colunas. Retorna false se o arquivo não puder abrir.

@@ -5,6 +5,8 @@
 #pragma once
 
 #include <string>
+#include "../imagem/imagem.h"
+#include "../paleta/paleta.h"
 
 /**
  * Representa um terreno através de um mapa de altitudes (matriz quadrada
@@ -75,6 +77,22 @@ public:
    * @return profundidade do terreno.
    */
   int obterProfundidade() const;
+
+  /**
+   * Cria uma imagem a partir das altitudes e da paleta de cores.
+   * Cada altitude é associada a uma faixa da paleta e pixels inferiores
+   * à altitude superior-esquerda recebem sombreamento de 50%.
+   * @param paleta: conjunto de cores usado para representar as altitudes.
+   * @return imagem criada com as dimensões do terreno.
+   */
+  Imagem gerarImagem(const Paleta& paleta) const;
+
+  /**
+   * Método alternativo com nome mais direto para criar a imagem do terreno.
+   * @param paleta: conjunto de cores usado para representar as altitudes.
+   * @return imagem criada com as dimensões do terreno.
+   */
+  Imagem criarImagem(const Paleta& paleta) const;
 
   /**
    * Salva a matriz de altitudes em um arquivo, incluindo suas dimensões,

@@ -33,7 +33,9 @@ Imagem::Imagem(int largura, int altura) {
  * Libera da memória o vetor usado para armazenar todos os pixels.
  */
 Imagem::~Imagem() {
-  delete[] this->pixels;
+  if (this->pixels != nullptr) { 
+    delete[] this->pixels;
+  }
 }
 
 /** Retorna a largura da imagem, ou seja, seu número de colunas. */
